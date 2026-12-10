@@ -205,7 +205,7 @@ ANSC_STATUS FwDlDmlDIGetProtocol(char *Protocol)
     char buf[64]={0};
     if(syscfg_get( NULL, "fw_dl_protocol", buf, sizeof(buf)) == 0)
     {
-        rc = strncpy(Protocol, buf, MAX_PROTOCOL - 1);
+        rc = strncpy_s(Protocol, MAX_PROTOCOL, buf, MAX_PROTOCOL - 1);
     }
     if(rc != EOK)
     {
@@ -434,7 +434,7 @@ ANSC_STATUS FwDmlDIGetImage(ANSC_HANDLE hContext)
     {
         if (strcmp(Last_reboot_reason, "factory-reset") == 0)
         {
-            rc = strncpy(pMyObject->Firmware_To_Download, pMyObject->Current_Firmware, 127);
+            rc = strncpy_s(pMyObject->Firmware_To_Download, 128, pMyObject->Current_Firmware, 127);
             if(rc != EOK)
             {
                 ERR_CHK(rc);
@@ -502,7 +502,7 @@ ANSC_STATUS FwDlDmlDISetImage(ANSC_HANDLE hContext, char *Image)
     return ANSC_STATUS_SUCCESS;
 }
 
-void FwDl_ThreadFunc()
+void *FwDl_ThreadFunc(void *arg)
 {
     int dl_status = 0;
     int ret = ANSC_STATUS_FAILURE;
@@ -697,7 +697,7 @@ if (led_disable == true) {
 #endif
 }
 
-void FwDlAndFR_ThreadFunc()
+void *FwDlAndFR_ThreadFunc(void *arg)
 {
     int dl_status = 0;
     int ret = ANSC_STATUS_FAILURE;
@@ -888,7 +888,7 @@ if (led_disable == true) {
 
 }
 
-convert_to_validFW(char *fw,char *valid_fw)
+void convert_to_validFW(char *fw,char *valid_fw)
 {
     /* Valid FW names
        xxxx_20170717081507sdy

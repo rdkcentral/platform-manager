@@ -40,6 +40,8 @@
 #include "cap.h"
 #include <syscfg/syscfg.h>
 #include "telemetry_busmessage_sender.h"
+#include "breakpad_wrapper.h"
+#include <ccsp/ccsp_dm_api.h>
 #ifdef FEATURE_RDKB_LED_MANAGER
 #include <sysevent/sysevent.h>
 #endif
