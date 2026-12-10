@@ -41,6 +41,7 @@
 #include "ansc_status.h"
 #include "cosa_plugin_api.h" 
 #include "ssp_global.h"
+#include "deviceinfo_apis.h"
 
 typedef  ANSC_HANDLE
 (*PFN_DM_CREATE)

@@ -51,8 +51,8 @@ ANSC_STATUS FwDlDmlDISetImage(ANSC_HANDLE hContext, char *Image);
 ANSC_STATUS FwDlDmlDISetProtocol(char *Protocol);
 void FwDlDmlDIGetDeferFWDownloadReboot(ULONG* puLong);
 void FwDlDmlDISetDeferFWDownloadReboot(ULONG* DeferFWDownloadReboot, ULONG uValue);
-void FwDl_ThreadFunc();
-void FwDlAndFR_ThreadFunc();
-convert_to_validFW(char *fw,char *valid_fw);
+void *FwDl_ThreadFunc(void *arg);
+void *FwDlAndFR_ThreadFunc(void *arg);
+void convert_to_validFW(char *fw,char *valid_fw);
 
 #endif
