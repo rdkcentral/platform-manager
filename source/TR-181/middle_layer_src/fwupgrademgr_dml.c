@@ -89,7 +89,7 @@ FirmwareUpgrade_GetParamStringValue
             FwDlDmlDIGetDLStatus((ANSC_HANDLE)pMyObject, DL_Status);
             if ( strlen(DL_Status) >= *pUlSize )
             {
-                *pUlSize = strlen(DL_Status);
+                *pUlSize = strlen(DL_Status) + 1;
                 return 1;
             }
 

@@ -56,6 +56,49 @@ extern token_t sysevent_token;
 #endif
 #define MAX_PROTOCOL  16
 
+/* Optional BPI lifecycle extension. Keep enum values in sync with
+ * rdkb-hal-bpi/source/fwupgrade/fwupgrade_hal.c. Other HALs keep their
+ * existing numeric download-status interface. */
+extern int fwupgrade_hal_get_upgrade_phase(void) __attribute__((weak));
+
+enum bpi_fw_phase {
+    BPI_FW_IDLE = 0,
+    BPI_FW_DOWNLOADING = 1,
+    BPI_FW_DOWNLOADED = 2,
+    BPI_FW_DECOMPRESSING = 3,
+    BPI_FW_VALIDATING = 4,
+    BPI_FW_FLASHING = 5,
+    BPI_FW_FLASHED = 6,
+    BPI_FW_REBOOTING = 7,
+    BPI_FW_DOWNLOAD_FAILED = 8,
+    BPI_FW_DECOMPRESS_FAILED = 9,
+    BPI_FW_VALIDATION_FAILED = 10,
+    BPI_FW_FLASH_FAILED = 11,
+    BPI_FW_REBOOT_FAILED = 12,
+    BPI_FW_ACTIVATION_FAILED = 13
+};
+
+static const char *fw_upgrade_phase_string(int phase)
+{
+    switch (phase) {
+    case BPI_FW_IDLE: return "Not Started";
+    case BPI_FW_DOWNLOADING: return "In Progress";
+    case BPI_FW_DOWNLOADED: return "Completed";
+    case BPI_FW_DECOMPRESSING: return "Decompressing";
+    case BPI_FW_VALIDATING: return "Validating";
+    case BPI_FW_FLASHING: return "Flashing";
+    case BPI_FW_FLASHED: return "Flashing Completed";
+    case BPI_FW_REBOOTING: return "Rebooting";
+    case BPI_FW_DOWNLOAD_FAILED: return "Failed";
+    case BPI_FW_DECOMPRESS_FAILED: return "Decompression Failed";
+    case BPI_FW_VALIDATION_FAILED: return "Validation Failed";
+    case BPI_FW_FLASH_FAILED: return "Flashing Failed";
+    case BPI_FW_REBOOT_FAILED: return "Reboot Failed";
+    case BPI_FW_ACTIVATION_FAILED: return "Activation Failed";
+    default: return "Unknown";
+    }
+}
+
 extern cap_user appcaps;
 
 
@@ -184,6 +227,15 @@ ANSC_STATUS FwDlDmlDIGetDLStatus(ANSC_HANDLE hContext, char *DL_Status)
 {
     int dl_status = 0;
 
+    if (!DL_Status)
+        return ANSC_STATUS_FAILURE;
+
+    if (fwupgrade_hal_get_upgrade_phase) {
+        AnscCopyString(DL_Status,
+                       fw_upgrade_phase_string(fwupgrade_hal_get_upgrade_phase()));
+        return ANSC_STATUS_SUCCESS;
+    }
+
     dl_status = fwupgrade_hal_get_download_status();
     CcspTraceDebug((" Download status is %d \n", dl_status));
 
@@ -195,6 +247,8 @@ ANSC_STATUS FwDlDmlDIGetDLStatus(ANSC_HANDLE hContext, char *DL_Status)
         AnscCopyString(DL_Status, "Completed");
     else if(dl_status >= 400)
         AnscCopyString(DL_Status, "Failed");
+    else
+        AnscCopyString(DL_Status, "Unknown");
 
     return ANSC_STATUS_SUCCESS;
 }
